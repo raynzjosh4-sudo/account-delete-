@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nexus - Security Check</title>
+    <link rel="icon" type="image/png" href="icon/icon.png">
+
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .btn-google {
+            width: 100%;
+            background-color: #ffffff;
+            color: #1f1f1f;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-google:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 255, 255, 0.1);
+        }
+        .divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: #52525b;
+            font-size: 12px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #3f3f46;
+        }
+        .divider::before { margin-right: 15px; }
+        .divider::after { margin-left: 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+
+        <div class="showcase-panel">
+            <div class="bg-gradient"></div>
+
+            <div class="showcase-content animate__animated animate__fadeInLeft">
+                <h3>Nexus 2.0 Is Coming</h3>
+                <h1>Don't miss out on what's next.</h1>
+
+                <div class="feature-slider">
+                    <div class="feature-item active">
+                        <div class="feature-icon"><i class="fas fa-money-bill-wave"></i></div>
+                        <p><strong>Gig Missions</strong><br>Earn cash just by posting products to your WhatsApp Status.</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="fas fa-wallet"></i></div>
+                        <p><strong>Nexus Wallet</strong><br>Manage your mission earnings and shop securely.</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="fas fa-calculator"></i></div>
+                        <p><strong>Fair Price Tool</strong><br>See the real market price so you never get cheated.</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="fas fa-concierge-bell"></i></div>
+                        <p><strong>Concierge Service</strong><br>Can't find an item? We will hunt it down for you manually.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-panel">
+            <div class="action-content-wrapper">
+
+                <div class="app-branding">
+                    <img src="icon/icon.png" alt="Nexus" class="app-logo">
+                    <span class="app-name">Nexus</span>
+                </div>
+
+                <div id="view-login" class="fade-in">
+                    <h1 style="font-size: 32px; font-weight: 800; margin-bottom: 10px;">Welcome Back</h1>
+                    <p id="login-sub" style="color: #a1a1aa; margin-bottom: 30px; font-size: 16px;">
+                        Sign in to manage your account and data.
+                    </p>
+
+                    <div id="login-error" class="error-banner" style="display:none; color: #fca5a5; background: rgba(239, 68, 68, 0.1); padding: 10px; margin-bottom: 20px; border-radius: 8px; font-size: 14px;"></div>
+
+                    <button id="btn-google" onclick="signInWithGoogle()" class="btn-google">
+                        <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" style="width: 20px; height: 20px;">
+                        Continue with Google
+                    </button>
+
+                    <div class="divider">OR USE EMAIL</div>
+
+                    <div id="step-email">
+                        <div class="input-group">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="email" placeholder="name@example.com">
+                        </div>
+                        <button class="btn-main" id="btn-send-code" onclick="sendMagicLink()">
+                            Send Login Link <i class="fas fa-paper-plane" style="margin-left: 8px;"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="view-dashboard" class="hidden animate__animated animate__fadeIn">
+
+                    <div class="user-header">
+                        <img id="user-avatar" src="" class="avatar-large">
+                        <div class="user-info">
+                            <h2 id="user-name">Loading...</h2>
+                            <p id="user-email">...</p>
+                        </div>
+                    </div>
+
+                    <div id="business-card" class="business-card hidden">
+                        <img id="biz-logo" src="icon/icon.png" class="biz-logo">
+                        <div class="biz-details">
+                            <h3 id="biz-name">My Store</h3>
+                            <p id="biz-category">Retail</p>
+                            <span id="biz-domain" class="biz-domain hidden"></span>
+                        </div>
+                    </div>
+
+                    <div class="section-title">Data to be deleted:</div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <i class="fas fa-heart"></i>
+                            <span id="count-wishlist">0</span>
+                            <small>Wishlist</small>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-box-open"></i>
+                            <span id="count-products">0</span>
+                            <small>Listings</small>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-comment-dots"></i>
+                            <span id="count-messages">0</span>
+                            <small>Messages</small>
+                        </div>
+                    </div>
+
+                    <div id="listings-wrapper" class="hidden">
+                        <div class="listings-grid" id="listings-grid"></div>
+                    </div>
+
+                    <button id="btn-logout" class="btn-outline" onclick="handleLogout()">
+                        Wait! Keep My Account (Log Out)
+                    </button>
+
+                    <button class="btn-danger-text" id="btn-delete" onclick="handleDelete()">
+                        Permanently Delete Everything
+                    </button>
+                </div>
+
+                <div id="view-success" class="hidden animate__animated animate__zoomIn" style="text-align: center;">
+                    <i class="fas fa-check-circle" style="font-size: 60px; color: #10b981; margin-bottom: 20px;"></i>
+                    <h1 style="font-size: 32px; margin-bottom: 15px;">Account Deleted</h1>
+                    <p style="color: #a1a1aa;">Your data has been wiped successfully.</p>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
