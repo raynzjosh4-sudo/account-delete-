@@ -39,7 +39,7 @@ if(features.length > 0) {
 // 1. AUTHENTICATION LOGIC
 // ==========================================
 
-// --- A. GOOGLE LOGIN ---
+// --- GOOGLE LOGIN ---
 async function signInWithGoogle() {
     // Wait for sbClient to be initialized
     if (!sbClient) {
@@ -52,10 +52,13 @@ async function signInWithGoogle() {
     if(btn) btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connecting...';
 
     try {
+        // Get the current domain dynamically
+        const redirectUrl = window.location.origin + window.location.pathname.replace('login.html', '');
+        
         const { error } = await sbClient.auth.signInWithOAuth({
             provider: 'google',
             options: {
-                redirectTo: window.location.href
+                redirectTo: redirectUrl
             }
         });
 
@@ -122,13 +125,18 @@ async function sendMagicLink() {
 
 // --- C. CHECK IF USER IS LOGGED IN ---
 async function checkUser() {
-    const { data: { session } } = await sbClient.auth.getSession();
+    try {
+        const { data: { session } } = await sbClient.auth.getSession();
 
-    if (session) {
-        console.log("User already logged in:", session.user.email);
-        // Redirect to dashboard
-        window.location.href = 'dashboard.html';
-    } else {
-        console.log("No session found. User is on login page.");
+        if (session) {
+            console.log("User already logged in:", session.user.email);
+            // Redirect to dashboard
+            window.location.href = 'dashboard.html';
+        } else {
+            console.log("No session found. User is on login page.");
+        }
+    } catch (error) {
+        console.error("Error checking user session:", error);
+        // Continue showing login page if there's an error
     }
 }
