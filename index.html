@@ -12,35 +12,30 @@
         <p>Redirecting...</p>
     </div>
     
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="env.js"></script>
+    
     <script>
         // Check if user is logged in and redirect appropriately
         async function checkAndRedirect() {
-            // Try to load env.js config
-            const script = document.createElement('script');
-            script.src = 'env.js';
-            document.head.appendChild(script);
-            
-            script.onload = async function() {
-                try {
-                    const { createClient } = await import('https://unpkg.com/@supabase/supabase-js@2/+esm');
-                    const supabase = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
-                    
-                    const { data: { session } } = await supabase.auth.getSession();
-                    
-                    if (session) {
-                        window.location.href = 'dashboard.html';
-                    } else {
-                        window.location.href = 'login.html';
-                    }
-                } catch (error) {
-                    console.error('Redirect error:', error);
+            try {
+                const supabase = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+                
+                const { data: { session } } = await supabase.auth.getSession();
+                
+                if (session) {
+                    window.location.href = 'dashboard.html';
+                } else {
                     window.location.href = 'login.html';
                 }
-            };
+            } catch (error) {
+                console.error('Redirect error:', error);
+                window.location.href = 'login.html';
+            }
         }
         
-        // Give the script a moment to load
-        setTimeout(checkAndRedirect, 100);
+        // Run after scripts load
+        checkAndRedirect();
     </script>
 </body>
 </html>
