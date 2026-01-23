@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nexus - Account Settings</title>
+    <link rel="icon" type="image/png" href="icon/icon.png">
+
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #0a0a0a;
+            color: #e4e4e7;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #3f3f46;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-small {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #8b5cf6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: white;
+        }
+
+        .app-title {
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .btn-logout {
+            background: #3f3f46;
+            color: #e4e4e7;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-logout:hover {
+            background: #52525b;
+            transform: translateY(-2px);
+        }
+
+        /* PROFILE SECTION */
+        .profile-section {
+            background: #1a1a1a;
+            border: 1px solid #3f3f46;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .profile-header {
+            display: flex;
+            gap: 25px;
+            align-items: flex-start;
+            margin-bottom: 25px;
+        }
+
+        .avatar-large {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: #3f3f46;
+            object-fit: cover;
+            border: 3px solid #8b5cf6;
+        }
+
+        .profile-info h2 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        .profile-info p {
+            color: #a1a1aa;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .profile-badges {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: #3f3f46;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #a1a1aa;
+        }
+
+        .badge.verified {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            border: 1px solid #10b981;
+        }
+
+        /* BUSINESS CARD */
+        .business-card-section {
+            background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .business-card-section.hidden {
+            display: none;
+        }
+
+        .business-header {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .business-logo {
+            width: 100px;
+            height: 100px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .business-info h3 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .business-info p {
+            color: rgba(255, 255, 255, 0.85);
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .business-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-item-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-item-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+        }
+
+        /* DATA PREVIEW */
+        .data-section {
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .section-header i {
+            color: #8b5cf6;
+            font-size: 24px;
+        }
+
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .data-card {
+            background: #1a1a1a;
+            border: 1px solid #3f3f46;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.2s;
+        }
+
+        .data-card:hover {
+            border-color: #8b5cf6;
+            background: #252525;
+        }
+
+        .card-type {
+            display: inline-block;
+            background: #3f3f46;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #a1a1aa;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #ffffff;
+        }
+
+        .card-details {
+            font-size: 13px;
+            color: #a1a1aa;
+        }
+
+        .card-details div {
+            margin-bottom: 8px;
+        }
+
+        .card-label {
+            color: #71717a;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+
+        /* WARNING SECTION */
+        .warning-section {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .warning-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            color: #fca5a5;
+        }
+
+        .warning-header i {
+            font-size: 28px;
+        }
+
+        .warning-header h3 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .warning-content {
+            color: #a1a1aa;
+            line-height: 1.8;
+        }
+
+        .warning-content p {
+            margin-bottom: 12px;
+        }
+
+        .summary-list {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #3f3f46;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            color: #a1a1aa;
+        }
+
+        .summary-value {
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        /* DELETE BUTTON */
+        .delete-section {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn-delete {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex: 1;
+        }
+
+        .btn-delete:hover {
+            background: #b91c1c;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+        }
+
+        .btn-keep {
+            background: #3f3f46;
+            color: #e4e4e7;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex: 1;
+        }
+
+        .btn-keep:hover {
+            background: #52525b;
+            transform: translateY(-2px);
+        }
+
+        /* SUCCESS VIEW */
+        .success-view {
+            display: none;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .success-view.show {
+            display: block;
+        }
+
+        .success-icon {
+            font-size: 80px;
+            color: #10b981;
+            margin-bottom: 20px;
+        }
+
+        .success-view h1 {
+            font-size: 36px;
+            margin-bottom: 15px;
+            color: #ffffff;
+        }
+
+        .success-view p {
+            color: #a1a1aa;
+            font-size: 18px;
+        }
+
+        /* LOADING */
+        .loading {
+            display: inline-block;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .profile-header {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .business-header {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .delete-section {
+                flex-direction: column;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            .profile-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="header-left">
+                <div class="logo-small">N</div>
+                <span class="app-title">Nexus</span>
+            </div>
+            <button class="btn-logout" onclick="handleLogout()">
+                <i class="fas fa-sign-out-alt"></i> Sign Out
+            </button>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div id="main-content">
+            <!-- USER PROFILE -->
+            <div class="profile-section">
+                <div class="profile-header">
+                    <img id="user-avatar" src="" class="avatar-large">
+                    <div class="profile-info">
+                        <h2 id="user-name">Loading...</h2>
+                        <p id="user-email">...</p>
+                        <div class="profile-badges">
+                            <span class="badge" id="user-role">Buyer</span>
+                            <span class="badge verified" id="verify-badge" style="display: none;">
+                                <i class="fas fa-check-circle"></i> Verified
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BUSINESS PROFILE (if exists) -->
+            <div id="business-section" class="business-card-section hidden">
+                <div class="business-header">
+                    <img id="biz-logo" src="icon/icon.png" class="business-logo">
+                    <div class="business-info">
+                        <h3 id="biz-name">My Store</h3>
+                        <p id="biz-category">Category</p>
+                        <p id="biz-description"></p>
+                        <span id="biz-domain" style="display: inline-block; background: rgba(255,255,255,0.2); padding: 6px 12px; border-radius: 20px; font-size: 12px;"></span>
+                    </div>
+                </div>
+                <div class="business-stats">
+                    <div class="stat-item">
+                        <div class="stat-item-value" id="biz-followers">0</div>
+                        <div class="stat-item-label">Followers</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-item-value" id="biz-following">0</div>
+                        <div class="stat-item-label">Following</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-item-value" id="biz-rating">0</div>
+                        <div class="stat-item-label">Rating</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-item-value" id="biz-reviews">0</div>
+                        <div class="stat-item-label">Reviews</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- USER DATA TO BE DELETED -->
+            <div class="data-section">
+                <div class="section-header">
+                    <i class="fas fa-database"></i>
+                    Your Data
+                </div>
+                <div class="data-grid" id="user-data-grid"></div>
+            </div>
+
+            <!-- WARNING -->
+            <div class="warning-section">
+                <div class="warning-header">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h3>Permanent Deletion</h3>
+                </div>
+                <div class="warning-content">
+                    <p>Deleting your account will permanently remove all associated data. This action <strong>cannot be undone</strong>.</p>
+                    <div class="summary-list">
+                        <div class="summary-item">
+                            <span class="summary-label">Account Type:</span>
+                            <span class="summary-value" id="summary-type">Personal</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Total Items to Delete:</span>
+                            <span class="summary-value" id="summary-total">0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Listings:</span>
+                            <span class="summary-value" id="summary-posts">0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Swap Items:</span>
+                            <span class="summary-value" id="summary-swaps">0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Wishlist Items:</span>
+                            <span class="summary-value" id="summary-wishlist">0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Messages:</span>
+                            <span class="summary-value" id="summary-messages">0</span>
+                        </div>
+                        <div class="summary-item" id="summary-listings-item" style="display: none;">
+                            <span class="summary-label">Active Listings:</span>
+                            <span class="summary-value" id="summary-listings">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="delete-section">
+                    <button class="btn-keep" onclick="goBack()">Keep My Account</button>
+                    <button class="btn-delete" onclick="handleDelete()">
+                        <i class="fas fa-trash"></i> Delete Everything
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUCCESS MESSAGE -->
+        <div id="success-view" class="success-view">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h1>Account Successfully Deleted</h1>
+            <p>Your data has been permanently removed from our servers.</p>
+            <p style="margin-top: 30px; color: #71717a;">Redirecting...</p>
+        </div>
+
+        <!-- KEEP ACCOUNT PAGE -->
+        <div id="keep-account-view" class="keep-account-view">
+            <div class="keep-account-content">
+                <div class="keep-icon animate__animated animate__bounceIn">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h1 class="animate__animated animate__fadeInUp" style="animation-delay: 0.2s;">We're Glad You're Staying!</h1>
+                <p class="animate__animated animate__fadeInUp" style="animation-delay: 0.3s;">Your account and all your data remain safe with us.</p>
+                
+                <div class="benefits-grid animate__animated animate__fadeInUp" style="animation-delay: 0.4s;">
+                    <div class="benefit-card">
+                        <div class="benefit-icon">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <h3>Your Listings</h3>
+                        <p id="keep-listings-count">0</p>
+                        <p class="benefit-desc">Active listings preserved</p>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <h3>Your Wishlist</h3>
+                        <p id="keep-wishlist-count">0</p>
+                        <p class="benefit-desc">Items you love saved</p>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon">
+                            <i class="fas fa-arrows-alt-h"></i>
+                        </div>
+                        <h3>Swap Offers</h3>
+                        <p id="keep-swaps-count">0</p>
+                        <p class="benefit-desc">Trading opportunities active</p>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <h3>Your Messages</h3>
+                        <p id="keep-messages-count">0</p>
+                        <p class="benefit-desc">Conversations intact</p>
+                    </div>
+                </div>
+
+                <div class="what-happens animate__animated animate__fadeInUp" style="animation-delay: 0.5s;">
+                    <h2>What Stays the Same</h2>
+                    <div class="happens-list">
+                        <div class="happens-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Your profile and reputation</span>
+                        </div>
+                        <div class="happens-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>All your active listings and offers</span>
+                        </div>
+                        <div class="happens-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Your transaction history</span>
+                        </div>
+                        <div class="happens-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Your connections and followers</span>
+                        </div>
+                        <div class="happens-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>All your saved preferences</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons animate__animated animate__fadeInUp" style="animation-delay: 0.6s;">
+                    <button class="btn-primary" onclick="goToDashboard()">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </button>
+                </div>
+
+                <p class="closing-message">If you change your mind about deleting your account in the future, you can always come back to these settings.</p>
+            </div>
+        </div>
+
+        <!-- ACCOUNT DELETED PAGE -->
+        <div id="deleted-view" class="deleted-view">
+            <div class="deleted-content">
+                <div class="deleted-icon animate__animated animate__fadeIn">
+                    <i class="fas fa-door-open"></i>
+                </div>
+                <h1 class="animate__animated animate__fadeInUp" style="animation-delay: 0.2s;">We're Sad to See You Go</h1>
+                <p class="animate__animated animate__fadeInUp" style="animation-delay: 0.3s;">Your account and all associated data have been permanently deleted.</p>
+
+                <div class="deleted-details animate__animated animate__fadeInUp" style="animation-delay: 0.4s;">
+                    <div class="detail-item">
+                        <span class="detail-label">Account Status:</span>
+                        <span class="detail-value">Permanently Deleted</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Data Removal:</span>
+                        <span class="detail-value">Complete</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Recovery:</span>
+                        <span class="detail-value">Not Possible</span>
+                    </div>
+                </div>
+
+                <div class="message-section animate__animated animate__fadeInUp" style="animation-delay: 0.5s;">
+                    <h2>A Few Things We've Removed</h2>
+                    <ul class="removed-list">
+                        <li>Your profile and all personal information</li>
+                        <li>All active listings and offers</li>
+                        <li>Wishlist and saved items</li>
+                        <li>Messages and chat history</li>
+                        <li>Transaction records</li>
+                        <li>Swap offers and trading history</li>
+                        <li id="removed-business" style="display: none;">Your business profile and analytics</li>
+                    </ul>
+                </div>
+
+                <div class="comeback-section animate__animated animate__fadeInUp" style="animation-delay: 0.6s;">
+                    <h2>We'd Love to Have You Back</h2>
+                    <p>If you change your mind, you can create a new account anytime. Your email won't be reserved.</p>
+                    <button class="btn-comeback" onclick="goToLogin()">
+                        <i class="fas fa-plus"></i> Create a New Account
+                    </button>
+                </div>
+
+                <div class="farewell-message animate__animated animate__fadeInUp" style="animation-delay: 0.7s;">
+                    <p>Thank you for being part of the Nexus community. We hope to see you again!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* KEEP ACCOUNT VIEW */
+        .keep-account-view {
+            display: none;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .keep-account-view.show {
+            display: block;
+        }
+
+        .keep-account-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .keep-icon {
+            font-size: 100px;
+            color: #10b981;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .keep-account-view h1 {
+            font-size: 42px;
+            text-align: center;
+            margin-bottom: 15px;
+            color: #ffffff;
+        }
+
+        .keep-account-view > div > p:first-of-type {
+            text-align: center;
+            color: #a1a1aa;
+            font-size: 18px;
+            margin-bottom: 50px;
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 50px;
+        }
+
+        .benefit-card {
+            background: #1a1a1a;
+            border: 1px solid #3f3f46;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .benefit-card:hover {
+            border-color: #10b981;
+            background: #252525;
+            transform: translateY(-5px);
+        }
+
+        .benefit-icon {
+            font-size: 48px;
+            color: #10b981;
+            margin-bottom: 15px;
+        }
+
+        .benefit-card h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+
+        .benefit-card p:first-of-type {
+            font-size: 32px;
+            font-weight: 700;
+            color: #10b981;
+            margin-bottom: 5px;
+        }
+
+        .benefit-desc {
+            color: #a1a1aa;
+            font-size: 13px;
+        }
+
+        .what-happens {
+            background: rgba(16, 185, 129, 0.05);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 50px;
+        }
+
+        .what-happens h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #ffffff;
+        }
+
+        .happens-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .happens-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #a1a1aa;
+        }
+
+        .happens-item i {
+            color: #10b981;
+            font-size: 18px;
+        }
+
+        .action-buttons {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .btn-primary {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(16, 185, 129, 0.3);
+        }
+
+        .closing-message {
+            text-align: center;
+            color: #71717a;
+            font-size: 14px;
+        }
+
+        /* DELETED VIEW */
+        .deleted-view {
+            display: none;
+            padding: 40px 20px;
+            min-height: 100vh;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.05) 0%, rgba(220, 38, 38, 0.05) 100%);
+        }
+
+        .deleted-view.show {
+            display: block;
+        }
+
+        .deleted-content {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .deleted-icon {
+            font-size: 100px;
+            color: #ef4444;
+            text-align: center;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .deleted-view h1 {
+            font-size: 42px;
+            text-align: center;
+            margin-bottom: 15px;
+            color: #ffffff;
+        }
+
+        .deleted-view > div > p:first-of-type {
+            text-align: center;
+            color: #a1a1aa;
+            font-size: 18px;
+            margin-bottom: 40px;
+        }
+
+        .deleted-details {
+            background: #1a1a1a;
+            border: 1px solid #3f3f46;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 40px;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #3f3f46;
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: #a1a1aa;
+            font-weight: 600;
+        }
+
+        .detail-value {
+            color: #ef4444;
+            font-weight: 700;
+        }
+
+        .message-section {
+            background: rgba(239, 68, 68, 0.05);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+
+        .message-section h2 {
+            font-size: 22px;
+            margin-bottom: 20px;
+            color: #ffffff;
+        }
+
+        .removed-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .removed-list li {
+            padding: 10px 0;
+            padding-left: 25px;
+            color: #a1a1aa;
+            position: relative;
+        }
+
+        .removed-list li:before {
+            content: '×';
+            position: absolute;
+            left: 0;
+            color: #ef4444;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .comeback-section {
+            background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .comeback-section h2 {
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .comeback-section p {
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 25px;
+            font-size: 16px;
+        }
+
+        .btn-comeback {
+            background: white;
+            color: #8b5cf6;
+            border: none;
+            padding: 14px 35px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-comeback:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .farewell-message {
+            text-align: center;
+            color: #71717a;
+            font-style: italic;
+            font-size: 16px;
+            padding: 20px;
+        }
+    </style>
+
+    <script defer src="env.js"></script>
+    <script defer src="dashboard.js"></script>
+</body>
+</html>

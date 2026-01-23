@@ -1,6 +1,36 @@
 // --- CONFIGURATION ---
 
-const sbClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let sbClient;
+
+// Initialize Supabase client (will be called after env.js loads)
+function initSupabase() {
+    // Check if CONFIG is defined
+    if (typeof CONFIG === 'undefined') {
+        console.warn("CONFIG not loaded yet, retrying...");
+        setTimeout(initSupabase, 100);
+        return;
+    }
+    
+    const SUPABASE_URL = CONFIG.SUPABASE_URL;
+    const SUPABASE_ANON_KEY = CONFIG.SUPABASE_KEY;
+    sbClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    
+    console.log("Supabase initialized successfully");
+    
+    // Start auth state listener after initialization
+    sbClient.auth.onAuthStateChange(async (event, session) => {
+        if (session && event === 'SIGNED_IN') {
+            console.log("User Logged In via Listener:", session.user.email);
+            updateUI(session);
+        }
+    });
+    
+    // Run init check on page load
+    checkUser();
+}
+
+// Initialize when page loads
+window.addEventListener('load', initSupabase);
 
 // --- SLIDER ANIMATION ---
 let currentFeature = 0;
@@ -19,6 +49,13 @@ if(features.length > 0) {
 
 // --- A. GOOGLE LOGIN ---
 async function signInWithGoogle() {
+    // Wait for sbClient to be initialized
+    if (!sbClient) {
+        alert("Please wait while the app is loading...");
+        setTimeout(signInWithGoogle, 500);
+        return;
+    }
+    
     const btn = document.getElementById('btn-google');
     if(btn) btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connecting...';
 
@@ -40,6 +77,13 @@ async function signInWithGoogle() {
 
 // --- B. SEND MAGIC LINK (CLICKABLE EMAIL) ---
 async function sendMagicLink() {
+    // Wait for sbClient to be initialized
+    if (!sbClient) {
+        alert("Please wait while the app is loading...");
+        setTimeout(sendMagicLink, 500);
+        return;
+    }
+    
     const rawEmail = document.getElementById('email').value;
     const email = rawEmail ? rawEmail.trim().toLowerCase() : "";
 
@@ -95,13 +139,7 @@ async function handleLogout() {
 }
 
 // --- D. AUTH STATE LISTENER ---
-// Runs automatically when Supabase detects a login event (like returning from Google)
-sbClient.auth.onAuthStateChange(async (event, session) => {
-    if (session && event === 'SIGNED_IN') {
-        console.log("User Logged In via Listener:", session.user.email);
-        updateUI(session);
-    }
-});
+// (Moved to initSupabase function to ensure sbClient is initialized first)
 
 // --- E. INIT CHECK (FORCE CHECK ON LOAD) ---
 // Runs when page loads to check if user is ALREADY logged in
@@ -243,6 +281,3 @@ async function handleDelete() {
         document.getElementById('view-success').classList.remove('hidden');
     }
 }
-
-// --- RUN INIT CHECK ---
-checkUser();
